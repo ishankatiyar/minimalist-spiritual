@@ -7,7 +7,7 @@ import { DriftingPetals } from "@/components/illustrations/DriftingPetals";
 import { Lotus } from "@/components/illustrations/Lotus";
 import { primaryButton, textButton } from "@/components/ui/button";
 import type { Letter } from "@/lib/draft-store";
-import { downloadLetter } from "@/lib/letter-text";
+import { downloadLetter } from "@/lib/letter-download";
 import { pathFor, type Locale } from "@/lib/routes";
 import type { Verse } from "@/lib/verses";
 import type { LetterContent } from "./LetterExperience";
@@ -61,7 +61,7 @@ export function OfferedView({ locale, content, letter, verse, onWriteAnother }: 
           <p className="mt-10 max-w-[54ch] text-sm text-ink-soft">{offered.note}</p>
           <button
             type="button"
-            onClick={() => downloadLetter(letter, locale, content)}
+            onClick={() => void downloadLetter(letter, locale, content)}
             className={`text-sm ${textButton}`}
           >
             {offered.keep}
