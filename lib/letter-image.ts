@@ -11,10 +11,15 @@ const SIGNATURE_X = WIDTH - MARGIN - 256;
 /** Phones refuse to draw canvases larger than this many pixels. */
 const MAX_PIXELS = 16_000_000;
 
+/** Splits a word into whole characters, so Hindi vowel signs stay with their letters. */
+function characters(word: string) {
+  if (typeof Intl.Segmenter !== "function") return word.match(/\P{M}\p{M}*/gu) ?? [word];
+  return Array.from(new Intl.Segmenter().segment(word), ({ segment }) => segment);
+}
+
 /** Breaks text into lines that fit, keeping the writer's own line breaks. */
 function wrap(context: CanvasRenderingContext2D, text: string, width: number) {
   const fits = (line: string) => context.measureText(line.trimEnd()).width <= width;
-  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
   return text.split(/\r?\n/).flatMap((paragraph) => {
     const lines: string[] = [];
@@ -27,23 +32,31 @@ function wrap(context: CanvasRenderingContext2D, text: string, width: number) {
       if (line) lines.push(line);
       line = "";
       // A single word can be wider than the page, so it is placed piece by piece.
-      for (const { segment } of graphemes.segment(word.trimStart())) {
-        if (line && !fits(line + segment)) {
+      for (const character of characters(word.trimStart())) {
+        if (line && !fits(line + character)) {
           lines.push(line);
           line = "";
         }
-        line += segment;
+        line += character;
       }
     }
     return [...lines, line];
   });
 }
 
-async function loadGrain(source: string) {
-  const image = new Image();
-  image.src = source.trim().replace(/^url\((["']?)([\s\S]*)\1\)$/, "$2");
-  await image.decode();
-  return image;
+function loadGrain(source: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = source.trim().replace(/^url\((["']?)([\s\S]*)\1\)$/, "$2");
+  });
+}
+
+/** Waits for a finishing touch, but carries on without it if it fails or is slow. */
+function optional<T>(work: Promise<T>) {
+  const giveUp = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+  return Promise.race([work.catch(() => null), giveUp]);
 }
 
 /** Draws the finished letter on its paper and returns it as a JPEG. */
@@ -56,9 +69,9 @@ export async function drawLetter(letter: FinishedLetter): Promise<Blob> {
 
   const written = Object.values(letter).join(" ");
   const [grain] = await Promise.all([
-    loadGrain(read("--paper-grain")),
-    document.fonts.load(hand(20), written),
-    document.fonts.load(titleFont, letter.title || " "),
+    optional(loadGrain(read("--paper-grain"))),
+    optional(document.fonts.load(hand(20), written)),
+    optional(document.fonts.load(titleFont, letter.title || " ")),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -85,7 +98,7 @@ export async function drawLetter(letter: FinishedLetter): Promise<Blob> {
 
   context.fillStyle = read("--color-paper");
   context.fillRect(0, 0, WIDTH, height);
-  for (let y = 0; y < height; y += 240) {
+  for (let y = 0; grain && y < height; y += 240) {
     for (let x = 0; x < WIDTH; x += 240) context.drawImage(grain, x, y, 240, 240);
   }
 
