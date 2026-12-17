@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ivory: #faf8f2;
+  --color-beige: #e9e5da;
+  --color-sage: #a4b3a0;
+  --color-krishna: #728c96;
+  --color-ink: #414b45;
+  --color-gold: #c4a66a;
+
+  /* Derived shades. The palette's sage, blue and gold are too pale for small
+     text on ivory, so text and buttons use these (all above 4.5:1). */
+  --color-ink-soft: #5c6660;
+  --color-krishna-deep: #4d6570;
+  --color-paper: #fefcf7;
+
+  --font-display: var(--font-cormorant), var(--font-noto-devanagari), Georgia, serif;
+  --font-sans: var(--font-dm-sans), var(--font-noto-devanagari), system-ui, sans-serif;
+  --font-hand: var(--font-kalam), cursive;
+
+  --text-sm--line-height: 1.65;
+
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-arrive: arrive 900ms var(--ease-calm) both;
+  --animate-drift: drift 19s linear infinite both;
+  --animate-sway: sway 9s ease-in-out infinite alternate;
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes drift {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    12%,
+    70% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-9rem, 30rem, 0) rotate(250deg);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-1.2deg);
+    }
+    to {
+      transform: rotate(1.4deg);
+    }
+  }
+}
+
+/* The envelope flap passes from behind the letter to in front of it. */
+@keyframes bring-forward {
+  to {
+    z-index: 30;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-block: 2rem 8rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ivory font-sans text-ink antialiased;
+    line-height: 1.75;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-sage) 45%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-krishna-deep);
+    outline-offset: 4px;
+  }
+}
+
+/* Headline sizes. Devanagari stands taller than Latin, so it is set a little
+   smaller and with more room between lines. */
+@utility text-hero {
+  font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  &:lang(hi) {
+    font-size: clamp(2.1rem, 1.3rem + 3vw, 3.6rem);
+    line-height: 1.42;
+    letter-spacing: 0;
+  }
+}
+@utility text-title {
+  font-size: clamp(2.1rem, 1.6rem + 2vw, 3.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  &:lang(hi) {
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+}
+@utility text-heading {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  &:lang(hi) {
+    font-size: 1.35rem;
+    line-height: 1.6;
+  }
+}
+
+/* Faint fibres, so the sheet reads as paper rather than a panel. */
+@utility paper {
+  background-color: var(--color-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .49 0 0 0 0 .36 0 0 0 .2 -.02'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The editor grows with the letter: a hidden copy of the text sets the height
+   and the textarea fills it, so typing never makes the page jump. */
+@utility letter-sheet {
+  --line: 2.375rem;
+  display: grid;
+  min-height: calc(var(--line) * 9);
+  line-height: var(--line);
+  background-image: linear-gradient(
+    transparent calc(100% - 1px),
+    color-mix(in srgb, var(--color-sage) 32%, transparent) 0
+  );
+  background-size: 100% var(--line);
+  background-position-y: -0.5rem;
+
+  &::after {
+    content: attr(data-text) " ";
+    visibility: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  &::after,
+  & > textarea {
+    grid-area: 1 / 1;
+    min-width: 0;
+    font: inherit;
+  }
+  & > textarea {
+    overflow: hidden;
+    resize: none;
+    overflow-wrap: anywhere;
+  }
+  @media (width >= 40rem) {
+    min-height: calc(var(--line) * 11);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+  .drifting {
+    display: none;
+  }
+}
+
+/* Content revealed on scroll must still be readable without JavaScript. */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
