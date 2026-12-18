@@ -134,7 +134,7 @@ export const en = {
       },
       {
         heading: "What we don’t do",
-        text: "There are no accounts, no analytics, no advertising and no cookies. Fonts are served from this site, so your visit is not shared with a font provider.",
+        text: "There are no accounts, no advertising, no cookies and no tracking of the pages you visit. Fonts are served from this site, so your visit is not shared with a font provider.",
       },
       {
         heading: "What we can’t control",

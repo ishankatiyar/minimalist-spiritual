@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { draftStore, type Letter } from "@/lib/draft-store";
 import type { Content } from "@/lib/i18n";
+import { countOffering } from "@/lib/offering-counter";
 import type { Locale } from "@/lib/routes";
 import { verses, type Verse } from "@/lib/verses";
 import { LetterDesk } from "./LetterDesk";
@@ -34,6 +35,7 @@ export function LetterExperience({ locale, content }: { locale: Locale; content:
 
   function offer(letter: Letter) {
     const verse = verses[Math.floor(Math.random() * verses.length)];
+    countOffering();
     if (reducedMotion) finish(letter, verse);
     else setStage({ name: "folding", letter, verse });
   }

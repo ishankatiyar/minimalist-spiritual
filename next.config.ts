@@ -2,15 +2,20 @@ import type { NextConfig } from "next";
 
 /**
  * Letters never leave the device. The policy below backs that promise up in
- * the browser itself: pages may only talk to their own origin.
+ * the browser itself: pages may only talk to their own origin, plus the
+ * offering counter when one is configured.
  */
+const counterOrigin = process.env.NEXT_PUBLIC_COUNTER_URL
+  ? new URL(process.env.NEXT_PUBLIC_COUNTER_URL).origin
+  : "";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${counterOrigin}`.trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

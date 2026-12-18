@@ -1,0 +1,2 @@
+# Local development only. Production uses `npx wrangler secret put HASH_SALT`.
+HASH_SALT=local-development-secret-not-for-production

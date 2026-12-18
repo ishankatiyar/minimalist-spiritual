@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dear-kanha-counter",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // Nothing about a request is logged by this Worker. Keep Cloudflare's
+  // request logging off too, so visitors' IP addresses are not retained.
+  "observability": { "enabled": false },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dear-kanha",
+      // Replace with the id printed by `npx wrangler d1 create dear-kanha`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "vars": {
+    // Sites allowed to send counts, separated by commas. No trailing slashes.
+    "ALLOWED_ORIGINS": "https://dear-kanha.vercel.app,http://localhost:3000"
+  },
+
+  // Once a day, delete records that are only needed for a short time.
+  "triggers": { "crons": ["17 3 * * *"] }
+}
